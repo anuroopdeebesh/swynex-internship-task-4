@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-24T09:25:43.361Z",
+  "nodeVersion": "v26.15.0",
+  "syntheticDataOnly": true,
+  "totalCases": 14,
+  "passed": 14,
+  "failed": 0,
+  "previewGateDecision": "GO_FOR_SANDBOX_PREVIEW",
+  "results": [
+    {
+      "test_id": "T01",
+      "test_case": "Normal input",
+      "expected": "HTTP 201 Created; listing LISTING-0025 stored with listing_id preserved as text",
+      "observed": "HTTP 201; created listing_id=\"LISTING-0025\" (type=string), price=199",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 201; item={\"listing_id\":\"LISTING-0025\",\"provider\":\"Provider A\",\"category\":\"Office\",\"price\":199,\"status\":\"open\"}; see qa/qa-test-log.txt#T01"
+    },
+    {
+      "test_id": "T02",
+      "test_case": "Missing or empty input",
+      "expected": "HTTP 422; all 5 required fields flagged REQUIRED_FIELD_MISSING with no silent replacement",
+      "observed": "HTTP 422; 5 field errors (listing_id=REQUIRED_FIELD_MISSING, provider=REQUIRED_FIELD_MISSING, category=REQUIRED_FIELD_MISSING, price=REQUIRED_FIELD_MISSING, status=REQUIRED_FIELD_MISSING)",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [listing_id:REQUIRED_FIELD_MISSING; provider:REQUIRED_FIELD_MISSING; category:REQUIRED_FIELD_MISSING; price:REQUIRED_FIELD_MISSING; status:REQUIRED_FIELD_MISSING]; see qa/qa-test-log.txt#T02"
+    },
+    {
+      "test_id": "T03",
+      "test_case": "Constraint violation",
+      "expected": "HTTP 422; negative price (-50) rejected with PRICE_OUT_OF_RANGE",
+      "observed": "HTTP 422; code=VALIDATION_FAILED, details=PRICE_OUT_OF_RANGE",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [price:PRICE_OUT_OF_RANGE]; see qa/qa-test-log.txt#T03"
+    },
+    {
+      "test_id": "T04",
+      "test_case": "Invalid status enum",
+      "expected": "HTTP 422; status \"archived_unknown\" rejected with INVALID_STATUS",
+      "observed": "HTTP 422; status:INVALID_STATUS",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [status:INVALID_STATUS]; see qa/qa-test-log.txt#T04"
+    },
+    {
+      "test_id": "T05",
+      "test_case": "Non-numeric price type",
+      "expected": "HTTP 422; string price \"not-a-number\" rejected with INVALID_PRICE_TYPE",
+      "observed": "HTTP 422; price:INVALID_PRICE_TYPE",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [price:INVALID_PRICE_TYPE]; see qa/qa-test-log.txt#T05"
+    },
+    {
+      "test_id": "T06",
+      "test_case": "Invalid listing_id format",
+      "expected": "HTTP 422; \"BAD ID 99!\" rejected with INVALID_LISTING_ID_FORMAT",
+      "observed": "HTTP 422; listing_id:INVALID_LISTING_ID_FORMAT",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [listing_id:INVALID_LISTING_ID_FORMAT]; see qa/qa-test-log.txt#T06"
+    },
+    {
+      "test_id": "T07",
+      "test_case": "Duplicate listing_id conflict",
+      "expected": "HTTP 409 Conflict; existing LISTING-0001 rejected with DUPLICATE_LISTING_ID",
+      "observed": "HTTP 409; code=DUPLICATE_LISTING_ID",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 409; error=DUPLICATE_LISTING_ID [listing_id:DUPLICATE_LISTING_ID]; see qa/qa-test-log.txt#T07"
+    },
+    {
+      "test_id": "T08",
+      "test_case": "Mass-assignment unknown field",
+      "expected": "HTTP 422; unexpected field \"isAdmin\" rejected with UNKNOWN_FIELD_NOT_ALLOWED",
+      "observed": "HTTP 422; isAdmin:UNKNOWN_FIELD_NOT_ALLOWED",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 422; error=VALIDATION_FAILED [isAdmin:UNKNOWN_FIELD_NOT_ALLOWED]; see qa/qa-test-log.txt#T08"
+    },
+    {
+      "test_id": "T09",
+      "test_case": "Malformed JSON body",
+      "expected": "HTTP 400 Bad Request; invalid JSON syntax rejected with MALFORMED_JSON",
+      "observed": "HTTP 400; code=MALFORMED_JSON",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (admin) -> HTTP 400; error=MALFORMED_JSON (Request body contains invalid JSON syntax.); see qa/qa-test-log.txt#T09"
+    },
+    {
+      "test_id": "T10",
+      "test_case": "Unauthenticated write blocked",
+      "expected": "HTTP 401 Unauthorized; missing Authorization header returns AUTH_HEADER_MISSING",
+      "observed": "HTTP 401; code=AUTH_HEADER_MISSING",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (unauthenticated) -> HTTP 401; error=AUTH_HEADER_MISSING (Authorization: Bearer <synthetic-token> header is required.); see qa/qa-test-log.txt#T10"
+    },
+    {
+      "test_id": "T11",
+      "test_case": "Tampered bearer token rejected",
+      "expected": "HTTP 401 Unauthorized; modified signature returns TOKEN_SIGNATURE_INVALID",
+      "observed": "HTTP 401; code=TOKEN_SIGNATURE_INVALID",
+      "pass_fail": "PASS",
+      "evidence": "DELETE /api/listings/LISTING-0001 (tampered-token) -> HTTP 401; error=TOKEN_SIGNATURE_INVALID (Token signature verification failed.); see qa/qa-test-log.txt#T11"
+    },
+    {
+      "test_id": "T12",
+      "test_case": "Read-only viewer write blocked",
+      "expected": "HTTP 403 Forbidden; viewer role returns FORBIDDEN_READ_ONLY_ROLE",
+      "observed": "HTTP 403; code=FORBIDDEN_READ_ONLY_ROLE",
+      "pass_fail": "PASS",
+      "evidence": "POST /api/listings (viewer) -> HTTP 403; error=FORBIDDEN_READ_ONLY_ROLE (Role \"viewer\" has read-only access and cannot modify listings.); see qa/qa-test-log.txt#T12"
+    },
+    {
+      "test_id": "T13",
+      "test_case": "Cross-provider ownership enforced",
+      "expected": "HTTP 403 Forbidden; Provider A blocked from deleting Provider C listing",
+      "observed": "HTTP 403; code=FORBIDDEN_PROVIDER_MISMATCH",
+      "pass_fail": "PASS",
+      "evidence": "DELETE /api/listings/LISTING-0001 (Provider C) (provider (Provider A)) -> HTTP 403; error=FORBIDDEN_PROVIDER_MISMATCH (Provider token scoped to \"Provider A\" cannot modify listings owned by \"Provider C\".); see qa/qa-test-log.txt#T13"
+    },
+    {
+      "test_id": "T14",
+      "test_case": "Admin diagnostics RBAC & preview health",
+      "expected": "viewer receives 403; admin receives 200; /api/health returns 200 ready",
+      "observed": "viewer=403 (FORBIDDEN_ADMIN_ONLY), admin=200, health=200 (ready), ui=200, csp=true",
+      "pass_fail": "PASS",
+      "evidence": "GET /api/qa/diagnostics & /api/health (viewer vs admin + public) -> HTTP 200; ok=true, baseline=24, current=25; see qa/qa-test-log.txt#T14"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+*.log
+tmp/
+.DS_Store
+Thumbs.db
+# Local demo recordings (excluded from repository)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm

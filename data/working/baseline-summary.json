@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC WORKING BASELINE — Reconstructed from data/input/practice-data.csv",
+    "generatedAt": "2026-12-24T09:25:41.010Z",
+    "sourceFile": "data/input/practice-data.csv",
+    "sourceSha256": "bf107bc9bcb8fca7a90ceffd78cb3c3f86bab3c24cc2d63954eb15948b8c79d6",
+    "fields": [
+      "listing_id",
+      "provider",
+      "category",
+      "price",
+      "status"
+    ],
+    "notes": "All listing_id values preserved as text. Zero silent replacement of missing values."
+  },
+  "inputCsvRecords": 24,
+  "inputJsonRecords": 24,
+  "csvJsonParity": true,
+  "validBaselineRecords": 24,
+  "rejectedRecordsCount": 0,
+  "rejectedRecords": [],
+  "missingValuesCount": 0,
+  "stats": {
+    "totalListings": 24,
+    "byProvider": {
+      "Provider C": 10,
+      "Provider B": 10,
+      "Provider A": 4
+    },
+    "byCategory": {
+      "Electronics": 13,
+      "Office": 3,
+      "Home": 7,
+      "Accessories": 1
+    },
+    "byStatus": {
+      "open": 11,
+      "pending": 9,
+      "closed": 4
+    },
+    "priceStats": {
+      "min": 42,
+      "max": 472,
+      "average": 262.58,
+      "total": 6302
+    }
+  }
+}

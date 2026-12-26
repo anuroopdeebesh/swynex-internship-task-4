@@ -1,0 +1,122 @@
+====================================================================
+SWYNEX TASK 04 — AUTOMATED QA & PRE-DEPLOY VALIDATION TRANSCRIPT
+Timestamp (UTC): 2026-12-24T09:25:43.361Z
+Runtime: Node.js v26.15.0 | Environment: qa-sandbox (ephemeral localhost)
+Data notice: SYNTHETIC PRACTICE DATA ONLY — zero real records/secrets.
+====================================================================
+
+[T01] Normal input => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 201 Created; listing LISTING-0025 stored with listing_id preserved as text
+  Observed: HTTP 201; created listing_id="LISTING-0025" (type=string), price=199
+  HTTP    : 201
+  Body    : {"ok":true,"syntheticDataOnly":true,"item":{"listing_id":"LISTING-0025","provider":"Provider A","category":"Office","price":199,"status":"open"}}
+
+[T02] Missing or empty input => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; all 5 required fields flagged REQUIRED_FIELD_MISSING with no silent replacement
+  Observed: HTTP 422; 5 field errors (listing_id=REQUIRED_FIELD_MISSING, provider=REQUIRED_FIELD_MISSING, category=REQUIRED_FIELD_MISSING, price=REQUIRED_FIELD_MISSING, status=REQUIRED_FIELD_MISSING)
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"listing_id","code":"REQUIRED_FIELD_MISSING","message":"listing_id is required and cannot be empty."},{"field":"provider","code":"REQUIRED_FIELD_MISSING","message":"provider is required and cannot be empty."},{"field":"category","code":"REQUIRED_FIELD_MISSING","message":"category is required and cannot be empty."},{"field":"price","code":"REQUIRED_FIELD_MISSING","message":"price is required and cannot be empty."},{"field":"status","code":"REQUIRED_FIELD_MISSING","message":"status is required and cannot be empty."}]}}
+
+[T03] Constraint violation => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; negative price (-50) rejected with PRICE_OUT_OF_RANGE
+  Observed: HTTP 422; code=VALIDATION_FAILED, details=PRICE_OUT_OF_RANGE
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"price","code":"PRICE_OUT_OF_RANGE","message":"price must be between 1 and 100000."}]}}
+
+[T04] Invalid status enum => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; status "archived_unknown" rejected with INVALID_STATUS
+  Observed: HTTP 422; status:INVALID_STATUS
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"status","code":"INVALID_STATUS","message":"status \"archived_unknown\" is not allowed. Allowed values: open, pending, closed."}]}}
+
+[T05] Non-numeric price type => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; string price "not-a-number" rejected with INVALID_PRICE_TYPE
+  Observed: HTTP 422; price:INVALID_PRICE_TYPE
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"price","code":"INVALID_PRICE_TYPE","message":"price must be a finite number (strings, booleans, NaN, and Infinity are rejected)."}]}}
+
+[T06] Invalid listing_id format => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; "BAD ID 99!" rejected with INVALID_LISTING_ID_FORMAT
+  Observed: HTTP 422; listing_id:INVALID_LISTING_ID_FORMAT
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"listing_id","code":"INVALID_LISTING_ID_FORMAT","message":"listing_id must match format LISTING-XXXX (e.g., LISTING-0025)."}]}}
+
+[T07] Duplicate listing_id conflict => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 409 Conflict; existing LISTING-0001 rejected with DUPLICATE_LISTING_ID
+  Observed: HTTP 409; code=DUPLICATE_LISTING_ID
+  HTTP    : 409
+  Body    : {"ok":false,"error":{"code":"DUPLICATE_LISTING_ID","message":"A listing with that listing_id already exists.","details":[{"field":"listing_id","code":"DUPLICATE_LISTING_ID","message":"listing_id \"LISTING-0001\" already exists."}]}}
+
+[T08] Mass-assignment unknown field => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 422; unexpected field "isAdmin" rejected with UNKNOWN_FIELD_NOT_ALLOWED
+  Observed: HTTP 422; isAdmin:UNKNOWN_FIELD_NOT_ALLOWED
+  HTTP    : 422
+  Body    : {"ok":false,"error":{"code":"VALIDATION_FAILED","message":"Listing payload failed validation.","details":[{"field":"isAdmin","code":"UNKNOWN_FIELD_NOT_ALLOWED","message":"Unexpected field \"isAdmin\" is not permitted."}]}}
+
+[T09] Malformed JSON body => PASS
+  Actor   : admin
+  Request : POST /api/listings
+  Expected: HTTP 400 Bad Request; invalid JSON syntax rejected with MALFORMED_JSON
+  Observed: HTTP 400; code=MALFORMED_JSON
+  HTTP    : 400
+  Body    : {"ok":false,"error":{"code":"MALFORMED_JSON","message":"Request body contains invalid JSON syntax."}}
+
+[T10] Unauthenticated write blocked => PASS
+  Actor   : unauthenticated
+  Request : POST /api/listings
+  Expected: HTTP 401 Unauthorized; missing Authorization header returns AUTH_HEADER_MISSING
+  Observed: HTTP 401; code=AUTH_HEADER_MISSING
+  HTTP    : 401
+  Body    : {"ok":false,"error":{"code":"AUTH_HEADER_MISSING","message":"Authorization: Bearer <synthetic-token> header is required."}}
+
+[T11] Tampered bearer token rejected => PASS
+  Actor   : tampered-token
+  Request : DELETE /api/listings/LISTING-0001
+  Expected: HTTP 401 Unauthorized; modified signature returns TOKEN_SIGNATURE_INVALID
+  Observed: HTTP 401; code=TOKEN_SIGNATURE_INVALID
+  HTTP    : 401
+  Body    : {"ok":false,"error":{"code":"TOKEN_SIGNATURE_INVALID","message":"Token signature verification failed."}}
+
+[T12] Read-only viewer write blocked => PASS
+  Actor   : viewer
+  Request : POST /api/listings
+  Expected: HTTP 403 Forbidden; viewer role returns FORBIDDEN_READ_ONLY_ROLE
+  Observed: HTTP 403; code=FORBIDDEN_READ_ONLY_ROLE
+  HTTP    : 403
+  Body    : {"ok":false,"error":{"code":"FORBIDDEN_READ_ONLY_ROLE","message":"Role \"viewer\" has read-only access and cannot modify listings."}}
+
+[T13] Cross-provider ownership enforced => PASS
+  Actor   : provider (Provider A)
+  Request : DELETE /api/listings/LISTING-0001 (Provider C)
+  Expected: HTTP 403 Forbidden; Provider A blocked from deleting Provider C listing
+  Observed: HTTP 403; code=FORBIDDEN_PROVIDER_MISMATCH
+  HTTP    : 403
+  Body    : {"ok":false,"error":{"code":"FORBIDDEN_PROVIDER_MISMATCH","message":"Provider token scoped to \"Provider A\" cannot modify listings owned by \"Provider C\"."}}
+
+[T14] Admin diagnostics RBAC & preview health => PASS
+  Actor   : viewer vs admin + public
+  Request : GET /api/qa/diagnostics & /api/health
+  Expected: viewer receives 403; admin receives 200; /api/health returns 200 ready
+  Observed: viewer=403 (FORBIDDEN_ADMIN_ONLY), admin=200, health=200 (ready), ui=200, csp=true
+  HTTP    : 200
+  Body    : {"viewerStatus":403,"viewerCode":"FORBIDDEN_ADMIN_ONLY","adminStatus":200,"healthStatus":200,"healthState":"ready","uiStatus":200,"cspPresent":true,"store":{"baselineCount":24,"currentCount":25}}
+
+--------------------------------------------------------------------
+SUMMARY: 14/14 PASSED, 0 FAILED
+--------------------------------------------------------------------

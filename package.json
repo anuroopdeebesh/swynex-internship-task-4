@@ -1,0 +1,17 @@
+{
+  "name": "swynex-task04-marketplace-qa",
+  "version": "1.0.0",
+  "description": "Swynex MERN Stack Development Internship - Task 04: Simulated Service Marketplace QA, Validation, Authorization & Demo Suite (synthetic data, zero external dependencies)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build:baseline": "node src/build-baseline.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/marketplace.test.js",
+    "qa": "node scripts/run-qa.js",
+    "smoke": "node scripts/smoke-preview.js"
+  }
+}

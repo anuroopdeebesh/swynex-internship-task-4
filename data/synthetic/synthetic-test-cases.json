@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC TEST FIXTURES — Fictional practice data only; no real users, credentials, or client records.",
+    "purpose": "Supplemental synthetic payloads used to test invalid inputs, constraint violations, and authorization rules before preview deployment."
+  },
+  "valid_create_payload": {
+    "listing_id": "LISTING-0025",
+    "provider": "Provider A",
+    "category": "Office",
+    "price": 199,
+    "status": "open"
+  },
+  "missing_empty_payload": {
+    "listing_id": "",
+    "provider": "",
+    "category": "   ",
+    "price": "",
+    "status": ""
+  },
+  "negative_price_payload": {
+    "listing_id": "LISTING-0026",
+    "provider": "Provider A",
+    "category": "Home",
+    "price": -50,
+    "status": "open"
+  },
+  "invalid_status_payload": {
+    "listing_id": "LISTING-0027",
+    "provider": "Provider A",
+    "category": "Electronics",
+    "price": 120,
+    "status": "archived_unknown"
+  },
+  "invalid_id_format_payload": {
+    "listing_id": "BAD ID 99!",
+    "provider": "Provider A",
+    "category": "Electronics",
+    "price": 150,
+    "status": "open"
+  },
+  "non_numeric_price_payload": {
+    "listing_id": "LISTING-0028",
+    "provider": "Provider A",
+    "category": "Accessories",
+    "price": "not-a-number",
+    "status": "pending"
+  },
+  "duplicate_id_payload": {
+    "listing_id": "LISTING-0001",
+    "provider": "Provider A",
+    "category": "Electronics",
+    "price": 352,
+    "status": "open"
+  },
+  "unknown_field_injection_payload": {
+    "listing_id": "LISTING-0029",
+    "provider": "Provider A",
+    "category": "Office",
+    "price": 80,
+    "status": "open",
+    "isAdmin": true
+  },
+  "cross_provider_create_payload": {
+    "listing_id": "LISTING-0030",
+    "provider": "Provider C",
+    "category": "Home",
+    "price": 210,
+    "status": "open"
+  },
+  "valid_price_update_payload": {
+    "price": 275,
+    "status": "pending"
+  },
+  "invalid_category_payload": {
+    "listing_id": "LISTING-0031",
+    "provider": "Provider A",
+    "category": "UnknownCategory",
+    "price": 99,
+    "status": "open"
+  },
+  "price_upper_bound_payload": {
+    "listing_id": "LISTING-0032",
+    "provider": "Provider A",
+    "category": "Electronics",
+    "price": 250000,
+    "status": "open"
+  }
+}
